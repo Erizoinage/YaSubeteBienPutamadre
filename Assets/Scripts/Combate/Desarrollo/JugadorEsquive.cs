@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.Events;
@@ -20,7 +21,7 @@ public class JugadorEsquive : MonoBehaviour
     [SerializeField, Min(0)] private int energiaPorParry = 5;
 
     [Header("Dash")]
-    [SerializeField, Min(0.1f)] private float distanciaDash = 1.5f;
+    [SerializeField, Min(1f)] private float multiplicadorVelocidadDash = 3f;
     [SerializeField, Min(0.05f)] private float duracionDash = 0.15f;
     [SerializeField, Min(0f)] private float enfriamientoDash = 0.8f;
     [SerializeField] private bool invulnerableEnDash = true;
@@ -50,6 +51,17 @@ public class JugadorEsquive : MonoBehaviour
             ? transform.parent.TransformPoint(posicionReposoLocal)
             : posicionReposoLocal;
 
+    public Vector2 UltimaDireccion => ultimaDireccion;
+    public Vector2 MovimientoActual { get; private set; }
+    public bool ControlActivo => controlActivo;
+    public bool DashEnCurso => dashEnCurso;
+
+    public event Action DashIniciado;
+    public event Action DashTerminado;
+    public event Action ParryIniciado;
+    public event Action ParryExitoso;
+    public event Action ImpactoRecibido;
+
     private void Awake()
     {
         rectTransform = GetComponent<RectTransform>();
@@ -72,6 +84,7 @@ public class JugadorEsquive : MonoBehaviour
         }
 
         Vector2 entrada = Vector2.ClampMagnitude(controles.Mover, 1f);
+        MovimientoActual = entrada;
 
         if (entrada.sqrMagnitude > 0.01f)
         {
@@ -116,6 +129,7 @@ public class JugadorEsquive : MonoBehaviour
     {
         StopAllCoroutines();
         controlActivo = false;
+        MovimientoActual = Vector2.zero;
         parryActivo = false;
         dashEnCurso = false;
         invulnerableTrasGolpe = false;
@@ -142,6 +156,7 @@ public class JugadorEsquive : MonoBehaviour
             proyectil.Destruir();
             stats.RecuperarEnergia(energiaPorParry);
             alParrear.Invoke();
+            ParryExitoso?.Invoke();
             return true;
         }
 
@@ -158,6 +173,7 @@ public class JugadorEsquive : MonoBehaviour
         stats.RecibirDanio(proyectil.Danio);
         proyectil.Destruir();
         alRecibirGolpe.Invoke();
+        ImpactoRecibido?.Invoke();
         StartCoroutine(InvulnerabilidadTrasGolpe());
         return true;
     }
@@ -214,6 +230,7 @@ public class JugadorEsquive : MonoBehaviour
     {
         proximoParry = Time.time + enfriamientoParry;
         parryActivo = true;
+        ParryIniciado?.Invoke();
         yield return new WaitForSeconds(ventanaParry);
         parryActivo = false;
     }
@@ -223,7 +240,10 @@ public class JugadorEsquive : MonoBehaviour
         dashEnCurso = true;
         proximoDash = Time.time + enfriamientoDash;
         alHacerDash.Invoke();
+        DashIniciado?.Invoke();
 
+        float duracionSegura = Mathf.Max(0.01f, duracionDash);
+        float distanciaDash = velocidad * multiplicadorVelocidadDash * duracionSegura;
         Vector2 desplazamiento = arena.ConvertirMovimiento(
             ultimaDireccion * distanciaDash
         );
@@ -233,8 +253,6 @@ public class JugadorEsquive : MonoBehaviour
             rectTransform
         );
         float tiempo = 0f;
-        float duracionSegura = Mathf.Max(0.01f, duracionDash);
-
         while (tiempo < duracionSegura)
         {
             tiempo += Time.deltaTime;
@@ -244,6 +262,7 @@ public class JugadorEsquive : MonoBehaviour
 
         transform.position = destino;
         dashEnCurso = false;
+        DashTerminado?.Invoke();
     }
 
     private IEnumerator InvulnerabilidadTrasGolpe()

@@ -12546,7 +12546,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &661774714
 RectTransform:
   m_ObjectHideFlags: 0
@@ -15246,6 +15246,7 @@ GameObject:
   - component: {fileID: 1228246474}
   - component: {fileID: 1228246475}
   - component: {fileID: 1228246476}
+  - component: {fileID: 1228246477}
   m_Layer: 5
   m_Name: Escenario
   m_TagString: Untagged
@@ -15306,6 +15307,76 @@ MonoBehaviour:
   duracionSalto: 0.5
   contenedorProyectiles: {fileID: 695748647}
   margenSpawn: 1
+--- !u!114 &1228246477
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1228246473}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b80d9a5c1cfce324fab9eea218e3a126, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AnimacionesCombate
+  gestorCombate: {fileID: 1073773909}
+  jugadorEsquive: {fileID: 1548552278}
+  animadorJugadorCombate: {fileID: 0}
+  animadorJugadorEsquive: {fileID: 0}
+  triggerAtaque: 
+  triggerConsumible: 
+  triggerHuida: 
+  triggerVictoria: 
+  triggerDerrota: 
+  triggerDash: 
+  triggerFinDash: 
+  triggerParry: 
+  triggerGolpe: 
+  alIniciarCombate:
+    m_PersistentCalls:
+      m_Calls: []
+  alIniciarTurnoJugador:
+    m_PersistentCalls:
+      m_Calls: []
+  alPrepararTurnoEnemigo:
+    m_PersistentCalls:
+      m_Calls: []
+  alIniciarTurnoEnemigo:
+    m_PersistentCalls:
+      m_Calls: []
+  alPrepararTurnoJugador:
+    m_PersistentCalls:
+      m_Calls: []
+  alAtacar:
+    m_PersistentCalls:
+      m_Calls: []
+  alUsarConsumible:
+    m_PersistentCalls:
+      m_Calls: []
+  alHuir:
+    m_PersistentCalls:
+      m_Calls: []
+  alHacerDash:
+    m_PersistentCalls:
+      m_Calls: []
+  alTerminarDash:
+    m_PersistentCalls:
+      m_Calls: []
+  alHacerParry:
+    m_PersistentCalls:
+      m_Calls: []
+  alRecibirGolpe:
+    m_PersistentCalls:
+      m_Calls: []
+  alFinalizarCombate:
+    m_PersistentCalls:
+      m_Calls: []
+  alGanar:
+    m_PersistentCalls:
+      m_Calls: []
+  alPerder:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1 &1230966085
 GameObject:
   m_ObjectHideFlags: 0
@@ -17041,6 +17112,8 @@ GameObject:
   - component: {fileID: 1548552280}
   - component: {fileID: 1548552279}
   - component: {fileID: 1548552278}
+  - component: {fileID: 1548552282}
+  - component: {fileID: 1548552281}
   m_Layer: 5
   m_Name: Esquive
   m_TagString: Untagged
@@ -17085,8 +17158,8 @@ MonoBehaviour:
   ventanaParry: 0.15
   enfriamientoParry: 0.6
   energiaPorParry: 5
-  distanciaDash: 1.5
-  duracionDash: 0.15
+  multiplicadorVelocidadDash: 2
+  duracionDash: 0.35
   enfriamientoDash: 0.8
   invulnerableEnDash: 1
   invulnerabilidadTrasGolpe: 1
@@ -17137,6 +17210,48 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1548552276}
   m_CullTransparentMesh: 1
+--- !u!114 &1548552281
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1548552276}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 40f35ed605dd21148b69eca33a6389b1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Animaciones_JugadorEsquive
+  jugador: {fileID: 1548552278}
+  animator: {fileID: 1548552282}
+  parametroMoveX: MoveX
+  parametroMoveY: MoveY
+  parametroSpeed: Speed
+  parametroDash: Dash
+  triggerParry: Parry
+  triggerGolpe: Hit
+--- !u!95 &1548552282
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1548552276}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 11d09711206d82d40ae14ac1ec958fc6, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &1628443778
 GameObject:
   m_ObjectHideFlags: 0

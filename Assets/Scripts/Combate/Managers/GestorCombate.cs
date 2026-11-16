@@ -29,9 +29,11 @@ public class GestorCombate : MonoBehaviour
     [SerializeField] private TextosSistema textos = new TextosSistema();
 
     public FaseCombate FaseActual { get; private set; } = FaseCombate.Inactivo;
+    public ResultadoCombate? ResultadoActual => resultado;
 
     // Úsalos para enganchar animaciones, música, game over, recompensas, etc.
     public event Action<FaseCombate> FaseCambiada;
+    public event Action<TipoAccion> AccionJugadorIniciada;
     public event Action<ResultadoCombate> CombateTerminado;
 
     private DatosEnemigo datos;
@@ -161,6 +163,7 @@ public class GestorCombate : MonoBehaviour
                     break;
 
                 case TipoAccion.Huir:
+                    AccionJugadorIniciada?.Invoke(TipoAccion.Huir);
                     resultado = ResultadoCombate.Huida;
                     break;
             }
@@ -295,6 +298,7 @@ public class GestorCombate : MonoBehaviour
         int danio = Mathf.RoundToInt(
             ataque.DanioBase * barraMultiplicador.UltimoMultiplicador * efectos.MultiplicadorDanio
         );
+        AccionJugadorIniciada?.Invoke(TipoAccion.Atacar);
         enemigo.RecibirDanio(danio);
 
         string texto = textos.usarAtaque
@@ -315,6 +319,7 @@ public class GestorCombate : MonoBehaviour
             yield break;
         }
 
+        AccionJugadorIniciada?.Invoke(TipoAccion.UsarConsumible);
         jugador.Curar(consumible.CuracionInstantanea);
         jugador.RecuperarEnergia(consumible.EnergiaInstantanea);
         efectos.Agregar(consumible);
