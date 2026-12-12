@@ -65,16 +65,6 @@ public class PanelCombateUI : MonoBehaviour
         raiz.SetActive(false);
     }
 
-    public void OcultarConBarras(BarrasCombateUI barras)
-    {
-        if (barras != null)
-        {
-            barras.gameObject.SetActive(false);
-        }
-
-        Ocultar();
-    }
-
     // Escribe el texto letra por letra. Confirmar lo muestra completo.
     public IEnumerator MostrarTexto(string texto, bool esperarConfirmacion = false)
     {

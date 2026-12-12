@@ -1,9 +1,14 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+
 public class GestorCombate : MonoBehaviour
 {
+    private const string NombreEscenaCombate = "Combate";
+
     public static bool EnCombate { get; private set; }
 
     [Header("Jugador")]
@@ -20,7 +25,7 @@ public class GestorCombate : MonoBehaviour
     [SerializeField] private PanelCombateUI panel;
     [SerializeField] private BarrasCombateUI barras;
     [SerializeField] private MenuAccionesUI menu;
-    [SerializeField] private BarraMultiplicadorUI barraMultiplicador;
+    [SerializeField] private BarrasCombateUI2 barraMultiplicadora;
     [SerializeField] private ArenaEsquive arena;
     [SerializeField] private RawImage imagenJugadorCombate;
 
@@ -41,6 +46,12 @@ public class GestorCombate : MonoBehaviour
     private bool turnoConsumido;
     private int numeroDeTurno;
     private GameObject raizInterfazCombate;
+    private GameObject[] raicesCombate;
+    private Scene escenaOrigen;
+    private Scene escenaCombate;
+    private readonly List<Renderer> renderersOrigenActivos = new List<Renderer>();
+    private readonly List<Camera> camarasOrigenActivas = new List<Camera>();
+    private readonly List<Canvas> canvasesOrigenActivos = new List<Canvas>();
 
     private void Awake()
     {
@@ -57,11 +68,15 @@ public class GestorCombate : MonoBehaviour
         if (barras != null)
         {
             barras.gameObject.SetActive(false);
-
             if (estadisticasJugador != null)
             {
                 barras.VincularJugador(estadisticasJugador);
             }
+        }
+
+        if (barraMultiplicadora != null)
+        {
+            barraMultiplicadora.OcultarMultiplicador();
         }
     }
 
@@ -77,15 +92,198 @@ public class GestorCombate : MonoBehaviour
         numeroDeTurno = 0;
         EnCombate = true;
 
+        barraMultiplicadora.OcultarMultiplicador();
+        movimientoJugador.DesactivarMovimiento();
+        StartCoroutine(PrepararEscenaCombate());
+    }
+
+    private IEnumerator PrepararEscenaCombate()
+    {
+        escenaOrigen = gameObject.scene;
+        raicesCombate = ObtenerRaicesCombate();
+
+        escenaCombate = SceneManager.GetSceneByName(NombreEscenaCombate);
+        if (!escenaCombate.isLoaded)
+        {
+            AsyncOperation carga = SceneManager.LoadSceneAsync(
+                NombreEscenaCombate,
+                LoadSceneMode.Additive
+            );
+
+            if (carga == null)
+            {
+                Debug.LogError("No se pudo cargar la escena de combate.", this);
+                CancelarInicioCombate();
+                yield break;
+            }
+
+            yield return carga;
+            escenaCombate = SceneManager.GetSceneByName(NombreEscenaCombate);
+        }
+
+        if (!escenaCombate.IsValid() || !escenaCombate.isLoaded)
+        {
+            Debug.LogError("La escena de combate no está cargada.", this);
+            CancelarInicioCombate();
+            yield break;
+        }
+
+        if (!SceneManager.SetActiveScene(escenaCombate))
+        {
+            Debug.LogError("No se pudo activar la escena de combate.", this);
+            CancelarInicioCombate();
+            yield break;
+        }
+
+        OcultarEscenaOrigen();
+        foreach (GameObject raiz in raicesCombate)
+        {
+            if (raiz != null && raiz.scene == escenaOrigen)
+            {
+                SceneManager.MoveGameObjectToScene(raiz, escenaCombate);
+            }
+        }
+
         raizInterfazCombate.SetActive(true);
+        barras.gameObject.SetActive(true);
         arena.CerrarInmediato();
         EstablecerVisibilidadImagenJugador(true);
-        movimientoJugador.DesactivarMovimiento();
         enemigo.Configurar(datos.vidaMaxima, 0);
         jugador.RestaurarEnergia();
         efectos.Limpiar();
 
         StartCoroutine(BucleCombate());
+    }
+
+    private GameObject[] ObtenerRaicesCombate()
+    {
+        List<GameObject> raices = new List<GameObject>();
+        AgregarRaiz(raices, raizInterfazCombate);
+        AgregarRaiz(raices, barras.gameObject);
+        AgregarRaiz(raices, gameObject);
+        return raices.ToArray();
+    }
+
+    private static void AgregarRaiz(List<GameObject> raices, GameObject objeto)
+    {
+        if (objeto == null)
+        {
+            return;
+        }
+
+        GameObject raiz = objeto.transform.root.gameObject;
+        if (!raices.Contains(raiz))
+        {
+            raices.Add(raiz);
+        }
+    }
+
+    private void OcultarEscenaOrigen()
+    {
+        renderersOrigenActivos.Clear();
+        camarasOrigenActivas.Clear();
+        canvasesOrigenActivos.Clear();
+
+        foreach (GameObject raiz in escenaOrigen.GetRootGameObjects())
+        {
+            if (Array.IndexOf(raicesCombate, raiz) >= 0)
+            {
+                continue;
+            }
+
+            foreach (Renderer renderer in raiz.GetComponentsInChildren<Renderer>(true))
+            {
+                if (renderer.enabled)
+                {
+                    renderer.enabled = false;
+                    renderersOrigenActivos.Add(renderer);
+                }
+            }
+
+            foreach (Camera camara in raiz.GetComponentsInChildren<Camera>(true))
+            {
+                if (camara.enabled)
+                {
+                    camara.enabled = false;
+                    camarasOrigenActivas.Add(camara);
+                }
+            }
+
+            foreach (Canvas canvas in raiz.GetComponentsInChildren<Canvas>(true))
+            {
+                if (canvas.enabled)
+                {
+                    canvas.enabled = false;
+                    canvasesOrigenActivos.Add(canvas);
+                }
+            }
+        }
+    }
+
+    private void RestaurarEscenaOrigen()
+    {
+        foreach (Renderer renderer in renderersOrigenActivos)
+        {
+            if (renderer != null)
+            {
+                renderer.enabled = true;
+            }
+        }
+        renderersOrigenActivos.Clear();
+
+        foreach (Camera camara in camarasOrigenActivas)
+        {
+            if (camara != null)
+            {
+                camara.enabled = true;
+            }
+        }
+        camarasOrigenActivas.Clear();
+
+        foreach (Canvas canvas in canvasesOrigenActivos)
+        {
+            if (canvas != null)
+            {
+                canvas.enabled = true;
+            }
+        }
+        canvasesOrigenActivos.Clear();
+    }
+
+    private void CancelarInicioCombate()
+    {
+        EnCombate = false;
+        movimientoJugador.ActivarMovimiento();
+    }
+
+    private IEnumerator RegresarEscenaOrigen()
+    {
+        if (!escenaOrigen.IsValid() || !escenaOrigen.isLoaded)
+        {
+            Debug.LogError("No se puede regresar: la escena de origen no está cargada.", this);
+            yield break;
+        }
+
+        if (!SceneManager.SetActiveScene(escenaOrigen))
+        {
+            Debug.LogError("No se pudo reactivar la escena de origen.", this);
+        }
+
+        foreach (GameObject raiz in raicesCombate)
+        {
+            if (raiz != null && raiz.scene != escenaOrigen)
+            {
+                SceneManager.MoveGameObjectToScene(raiz, escenaOrigen);
+            }
+        }
+
+        AsyncOperation descarga = SceneManager.UnloadSceneAsync(escenaCombate);
+        if (descarga != null)
+        {
+            yield return descarga;
+        }
+
+        RestaurarEscenaOrigen();
     }
 
     private void OnDestroy()
@@ -131,7 +329,7 @@ public class GestorCombate : MonoBehaviour
     {
         panel.Mostrar(datos);
         menu.Ocultar();
-        barraMultiplicador.Ocultar();
+        barraMultiplicadora.OcultarMultiplicador();
         barras.Conectar(jugador, enemigo);
 
         yield return Decir(FrasesEnemigo.Elegir(datos.frases.intro), true);
@@ -139,6 +337,7 @@ public class GestorCombate : MonoBehaviour
 
     private IEnumerator RutinaTurnoJugador()
     {
+        barraMultiplicadora.OcultarMultiplicador();
         EstablecerVisibilidadImagenJugador(true);
         efectos.ProcesarInicioDeTurno(jugador);
         jugador.RecuperarEnergia(energiaPorTurno);
@@ -207,6 +406,7 @@ public class GestorCombate : MonoBehaviour
 
     private IEnumerator RutinaFinal()
     {
+        barraMultiplicadora.OcultarMultiplicador();
         arena.CerrarInmediato();
         EstablecerVisibilidadImagenJugador(true);
         menu.Ocultar();
@@ -228,15 +428,17 @@ public class GestorCombate : MonoBehaviour
 
         yield return Decir(FrasesEnemigo.Elegir(frases));
 
-        panel.OcultarConBarras(barras);
+        panel.Ocultar();
         if (estadisticasJugador != null)
         {
             barras.VincularJugador(estadisticasJugador);
         }
+        barras.gameObject.SetActive(false);
         efectos.Limpiar();
         movimientoJugador.ActivarMovimiento();
 
         raizInterfazCombate.SetActive(false);
+        yield return StartCoroutine(RegresarEscenaOrigen());
         EnCombate = false;
         FaseActual = FaseCombate.Inactivo;
         CombateTerminado?.Invoke(resultado.Value);
@@ -252,7 +454,7 @@ public class GestorCombate : MonoBehaviour
 
     private IEnumerator EjecutarAtaque(SlotEspecial slot)
     {
-        if (slot == null || slot.EstaVacio() || !barraMultiplicador.PuedeEjecutarse)
+        if (slot == null || slot.EstaVacio() || !barraMultiplicadora.PuedeEjecutarse)
         {
             Debug.LogError("No se puede atacar sin una barra multiplicadora configurada.", this);
             yield break;
@@ -280,9 +482,9 @@ public class GestorCombate : MonoBehaviour
             yield break;
         }
 
-        yield return StartCoroutine(barraMultiplicador.Ejecutar());
+        yield return StartCoroutine(barraMultiplicadora.EjecutarMultiplicador());
 
-        if (!barraMultiplicador.UltimaEjecucionConfirmada)
+        if (!barraMultiplicadora.UltimaEjecucionConfirmada)
         {
             jugador.RecuperarEnergia(ataque.CostoEnergia);
             yield break;
@@ -296,7 +498,7 @@ public class GestorCombate : MonoBehaviour
         }
 
         int danio = Mathf.RoundToInt(
-            ataque.DanioBase * barraMultiplicador.UltimoMultiplicador * efectos.MultiplicadorDanio
+            ataque.DanioBase * barraMultiplicadora.UltimoMultiplicador * efectos.MultiplicadorDanio
         );
         AccionJugadorIniciada?.Invoke(TipoAccion.Atacar);
         enemigo.RecibirDanio(danio);
@@ -337,7 +539,8 @@ public class GestorCombate : MonoBehaviour
     private bool ReferenciasValidas()
     {
         if (movimientoJugador && jugador && equipamiento && efectos && enemigo &&
-            panel && barras && menu && barraMultiplicador && arena &&
+            panel && barras && menu && barraMultiplicadora &&
+            barraMultiplicadora.PuedeEjecutarse && arena &&
             imagenJugadorCombate)
         {
             return true;

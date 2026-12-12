@@ -26,6 +26,11 @@ public class BarraMultiplicadorUI : MonoBehaviour
         raiz != null && barra != null && marcador != null && controles != null &&
         marcador.parent == barra;
 
+    private void Awake()
+    {
+        Ocultar();
+    }
+
     public IEnumerator Ejecutar()
     {
         UltimaEjecucionConfirmada = false;
