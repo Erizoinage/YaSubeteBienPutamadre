@@ -24,6 +24,17 @@ public class BarrasCombateUI2 : MonoBehaviour
         barraMultiplicadora.Ocultar();
     }
 
+    public void MostrarMultiplicador()
+    {
+        if (barraMultiplicadora == null)
+        {
+            Debug.LogError("BarrasCombateUI2 necesita asignar la barra multiplicadora.", this);
+            return;
+        }
+
+        barraMultiplicadora.Mostrar();
+    }
+
     public IEnumerator EjecutarMultiplicador()
     {
         if (barraMultiplicadora == null)

@@ -477,6 +477,8 @@ public class GestorCombate : MonoBehaviour
             yield break;
         }
 
+        barraMultiplicadora.MostrarMultiplicador();
+
         if (!jugador.GastarEnergia(ataque.CostoEnergia))
         {
             yield break;

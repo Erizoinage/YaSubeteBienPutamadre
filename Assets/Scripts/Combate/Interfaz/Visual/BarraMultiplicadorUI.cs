@@ -31,6 +31,37 @@ public class BarraMultiplicadorUI : MonoBehaviour
         Ocultar();
     }
 
+    private void OnEnable()
+    {
+        if (raiz != null && barra != null && marcador != null)
+        {
+            Canvas.ForceUpdateCanvases();
+            UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(barra);
+            MoverMarcador(0.5f);
+        }
+    }
+
+    public void Mostrar()
+    {
+        if (!PuedeEjecutarse)
+        {
+            return;
+        }
+
+        ActivarJerarquiaCompleta();
+
+        UltimoMultiplicador = 1f;
+        UltimaEjecucionConfirmada = false;
+
+        marcador.anchorMin = new Vector2(0.5f, marcador.anchorMin.y);
+        marcador.anchorMax = new Vector2(0.5f, marcador.anchorMax.y);
+        marcador.pivot = new Vector2(0.5f, marcador.pivot.y);
+
+        Canvas.ForceUpdateCanvases();
+        UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(barra);
+        MoverMarcador(0.5f);
+    }
+
     public IEnumerator Ejecutar()
     {
         UltimaEjecucionConfirmada = false;
@@ -43,14 +74,26 @@ public class BarraMultiplicadorUI : MonoBehaviour
             yield break;
         }
 
-        marcador.anchorMin = new Vector2(0.5f, marcador.anchorMin.y);
-        marcador.anchorMax = new Vector2(0.5f, marcador.anchorMax.y);
-        marcador.pivot = new Vector2(0.5f, marcador.pivot.y);
+        Mostrar();
 
-        raiz.SetActive(true);
-        Canvas.ForceUpdateCanvases();
-        UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(barra);
-        yield return null;
+        Canvas canvas = barra.GetComponentInParent<Canvas>();
+        if (canvas != null)
+        {
+            Canvas canvasRaiz = canvas.rootCanvas;
+            if (canvasRaiz != null)
+            {
+                canvasRaiz.gameObject.SetActive(true);
+                canvasRaiz.enabled = true;
+            }
+        }
+
+        for (int intento = 0; intento < 3; intento++)
+        {
+            Canvas.ForceUpdateCanvases();
+            UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(barra);
+            yield return null;
+            MoverMarcador(0.5f);
+        }
 
         if (barra.rect.width <= 0f)
         {
@@ -58,8 +101,6 @@ public class BarraMultiplicadorUI : MonoBehaviour
             Ocultar();
             yield break;
         }
-
-        UltimoMultiplicador = 1f;
 
         float tiempo = 0f;
         bool detenido = false;
@@ -92,6 +133,19 @@ public class BarraMultiplicadorUI : MonoBehaviour
         if (raiz != null)
         {
             raiz.SetActive(false);
+        }
+    }
+
+    private void ActivarJerarquiaCompleta()
+    {
+        Transform actual = raiz.transform;
+        while (actual != null)
+        {
+            if (!actual.gameObject.activeSelf)
+            {
+                actual.gameObject.SetActive(true);
+            }
+            actual = actual.parent;
         }
     }
 
