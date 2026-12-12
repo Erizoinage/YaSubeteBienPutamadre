@@ -30,7 +30,17 @@
                     "name": "Attack",
                     "type": "Button",
                     "id": "6c2ab1b8-8984-453a-af3d-a3c78ae1679a",
-                    "expectedControlType": "Button",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                },
+                {
+                    "name": "Inventory",
+                    "type": "Button",
+                    "id": "181adacc-b120-4bc2-a9b1-02241a3bcc9a",
+                    "expectedControlType": "",
                     "processors": "",
                     "interactions": "",
                     "initialStateCheck": false,
@@ -97,9 +107,15 @@
                     "priority": 0
                 },
                 {
+<<<<<<< HEAD
                     "name": "BarSelect",
                     "type": "Button",
                     "id": "e4817dd2-2054-4a10-9966-fdece25a00f9",
+=======
+                    "name": "dash",
+                    "type": "Button",
+                    "id": "51997454-bd3f-4c50-86f1-b42adee2cb59",
+>>>>>>> DenuevoEmpezemosCombate
                     "expectedControlType": "",
                     "processors": "",
                     "interactions": "",
@@ -107,6 +123,7 @@
                     "priority": 0
                 },
                 {
+<<<<<<< HEAD
                     "name": "ScrollBar",
                     "type": "Value",
                     "id": "8f16a59e-9265-49a2-9a18-f1fd9efe4f12",
@@ -120,6 +137,11 @@
                     "name": "SoltarItem",
                     "type": "Button",
                     "id": "db87a4d8-bfa8-4f31-96fc-29bd32132068",
+=======
+                    "name": "parry",
+                    "type": "Button",
+                    "id": "29c2a657-40c7-4a15-9929-f1ca409b6029",
+>>>>>>> DenuevoEmpezemosCombate
                     "expectedControlType": "",
                     "processors": "",
                     "interactions": "",
@@ -127,9 +149,15 @@
                     "priority": 0
                 },
                 {
+<<<<<<< HEAD
                     "name": "ToggleInventory",
                     "type": "Button",
                     "id": "8ced9d98-7323-4cf4-95da-1dbb60a894d0",
+=======
+                    "name": "confirmar",
+                    "type": "Button",
+                    "id": "8b5d6d78-9732-4a86-a700-3badf336da18",
+>>>>>>> DenuevoEmpezemosCombate
                     "expectedControlType": "",
                     "processors": "",
                     "interactions": "",
@@ -525,39 +553,67 @@
                 },
                 {
                     "name": "",
+<<<<<<< HEAD
                     "id": "de06d19e-f6ff-4cb9-b4f6-a92a5435724a",
                     "path": "<Keyboard>/1",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
                     "action": "BarSelect",
+=======
+                    "id": "263bd066-f93c-44e0-a602-5223cb49a1c0",
+                    "path": "<Keyboard>/q",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Inventory",
+>>>>>>> DenuevoEmpezemosCombate
                     "isComposite": false,
                     "isPartOfComposite": false
                 },
                 {
                     "name": "",
+<<<<<<< HEAD
                     "id": "1054dd81-d219-4706-9315-820e1d3ff0d5",
                     "path": "<Keyboard>/2",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
                     "action": "BarSelect",
+=======
+                    "id": "a5844af4-89ab-4cfe-93ae-24c7630d4bb0",
+                    "path": "<Keyboard>/c",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "dash",
+>>>>>>> DenuevoEmpezemosCombate
                     "isComposite": false,
                     "isPartOfComposite": false
                 },
                 {
                     "name": "",
+<<<<<<< HEAD
                     "id": "d2fd4872-d008-4bf2-976d-448a26e950b4",
                     "path": "<Keyboard>/3",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
                     "action": "BarSelect",
+=======
+                    "id": "3cddba1e-5edd-48ed-955b-020d562c8e46",
+                    "path": "<Keyboard>/v",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "parry",
+>>>>>>> DenuevoEmpezemosCombate
                     "isComposite": false,
                     "isPartOfComposite": false
                 },
                 {
                     "name": "",
+<<<<<<< HEAD
                     "id": "2abb7f03-2b87-4810-857d-56f363b47059",
                     "path": "<Keyboard>/4",
                     "interactions": "",
@@ -608,6 +664,14 @@
                     "processors": "",
                     "groups": "",
                     "action": "ToggleInventory",
+=======
+                    "id": "91a1504d-fd56-4a2b-ba37-efb37e732622",
+                    "path": "<Keyboard>/enter",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "confirmar",
+>>>>>>> DenuevoEmpezemosCombate
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

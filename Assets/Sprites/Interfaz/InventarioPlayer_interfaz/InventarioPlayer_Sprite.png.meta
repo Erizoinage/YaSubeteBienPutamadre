@@ -152,10 +152,17 @@ TextureImporter:
       name: InventarioPlayer_Sprite_0
       rect:
         serializedVersion: 2
+<<<<<<< HEAD
         x: 0
         y: 0
         width: 1800
         height: 1200
+=======
+        x: 78
+        y: 0
+        width: 1663
+        height: 1053
+>>>>>>> DenuevoEmpezemosCombate
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -262,10 +269,10 @@ TextureImporter:
       name: InventarioPlayer_Sprite_5
       rect:
         serializedVersion: 2
-        x: 759
-        y: 9
-        width: 212
-        height: 212
+        x: 741
+        y: 0
+        width: 688
+        height: 225
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -328,7 +335,11 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
+<<<<<<< HEAD
     spriteID: 6f7fa10dcbd26cf4abe422e7e1a769c9
+=======
+    spriteID: bba617c83647d894a933cc5a9741c0ec
+>>>>>>> DenuevoEmpezemosCombate
     internalID: 0
     vertices: []
     indices: 

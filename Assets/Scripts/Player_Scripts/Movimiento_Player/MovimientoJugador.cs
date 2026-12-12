@@ -7,6 +7,9 @@ public class MovimientoJugador : MonoBehaviour
     [Header("Configuración de movimiento")]
     [SerializeField] private float velocidad = 5f;
 
+    [Header("Equipamiento visual")]
+    [SerializeField] private VisualEquipamiento visualEquipamiento;
+
     private Rigidbody2D rb;
     private Animator animator;
 
@@ -22,6 +25,11 @@ public class MovimientoJugador : MonoBehaviour
     {
         rb = GetComponent<Rigidbody2D>();
         animator = GetComponent<Animator>();
+
+        if (visualEquipamiento == null)
+        {
+            visualEquipamiento = GetComponent<VisualEquipamiento>();
+        }
     }
 
     private void Start()
@@ -54,7 +62,7 @@ public class MovimientoJugador : MonoBehaviour
             float movimientoX = Mathf.Abs(movimiento.x);
             float movimientoY = Mathf.Abs(movimiento.y);
 
-            if (movimientoX > movimientoY)
+            if (movimientoX >= movimientoY && movimientoX > UmbralInput)
             {
                 ultimaDireccion = new Vector2(
                     Mathf.Sign(movimiento.x),
@@ -72,6 +80,7 @@ public class MovimientoJugador : MonoBehaviour
 
         ActualizarAnimaciones(seMueve);
         ActualizarDireccionVisual();
+        ActualizarDireccionEquipamiento();
     }
 
     public void OnDropItem(InputAction.CallbackContext contexto)
@@ -105,13 +114,10 @@ public class MovimientoJugador : MonoBehaviour
         transform.localScale = escala;
     }
 
-    // Puedes llamar esta función cuando cierres el inventario.
     public void ActivarMovimiento()
     {
         movimientoActivo = true;
     }
-
-    // Puedes llamar esta función cuando abras el inventario.
     public void DesactivarMovimiento()
     {
         movimientoActivo = false;
@@ -123,7 +129,6 @@ public class MovimientoJugador : MonoBehaviour
         ActualizarAnimaciones(false);
     }
 
-    // Función cómoda para controlar ambos estados.
     public void EstablecerMovimientoActivo(bool estado)
     {
         if (estado)
@@ -135,5 +140,70 @@ public class MovimientoJugador : MonoBehaviour
     public bool EstaActivoElMovimiento()
     {
         return movimientoActivo;
+    }
+
+    public void EstablecerEquipamientoVisual(
+        DatosEquipable casco,
+        DatosEquipable armadura
+    )
+    {
+        if (visualEquipamiento == null)
+        {
+            visualEquipamiento = GetComponent<VisualEquipamiento>();
+        }
+
+        if (visualEquipamiento == null)
+        {
+            Debug.LogWarning("El jugador no tiene VisualEquipamiento configurado.", this);
+            return;
+        }
+
+        visualEquipamiento.EstablecerEquipamiento(casco, armadura);
+    }
+
+    public void OnInventory(InputAction.CallbackContext context)
+    {
+        if (context.performed)
+        {
+            if (GestorCombate.EnCombate) return;
+
+            InventoryManager inventoryManager =
+                FindAnyObjectByType<InventoryManager>();
+
+            if (inventoryManager == null)
+            {
+                Debug.LogWarning(
+                    "No se encontró un InventoryManager en la escena.",
+                    this
+                );
+
+                return;
+            }
+
+            inventoryManager.CambiarEstadoInventario();
+        }
+    }
+
+    private void ActualizarDireccionEquipamiento()
+    {
+        if (visualEquipamiento == null)
+        {
+            return;
+        }
+
+        DireccionJugador direccion = DireccionJugador.Abajo;
+
+        if (ultimaDireccion.x != 0)
+        {
+            direccion = ultimaDireccion.x > 0
+                ? DireccionJugador.Derecha
+                : DireccionJugador.Izquierda;
+        }
+        else if (ultimaDireccion.y > 0)
+        {
+            direccion = DireccionJugador.Arriba;
+        }
+
+        visualEquipamiento.CambiarDireccion(direccion);
     }
 }
